@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #todo-container {
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            width: 300px;
+        }
+        h1 {
+            text-align: center;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        button {
+            background: #ff4d4d;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        button.edit {
+            background: #ffa500;
+        }
+        button.complete {
+            background: #4caf50;
+        }
+        input[type="text"] {
+            width: calc(100% - 85px);
+            padding: 5px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="todo-container">
+        <h1>To-Do List</h1>
+        <input type="text" id="todo-input" placeholder="Add a new task...">
+        <button id="add-todo">Add</button>
+        <ul id="todo-list"></ul>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const todoList = document.getElementById('todo-list');
+            const todoInput = document.getElementById('todo-input');
+            const addButton = document.getElementById('add-todo');
+
+            let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+            const renderTodos = () => {
+                todoList.innerHTML = '';
+                todos.forEach((todo, index) => {
+                    const li = document.createElement('li');
+                    li.textContent = todo.text;
+                    li.className = todo.completed ? 'completed' : '';
+                    li.appendChild(createEditButton(index));
+                    li.appendChild(createCompleteButton(index));
+                    li.appendChild(createDeleteButton(index));
+                    todoList.appendChild(li);
+                });
+            };
+
+            const createEditButton = (index) => {
+                const button = document.createElement('button');
+                button.textContent = 'Edit';
+                button.className = 'edit';
+                button.onclick = () => {
+                    const newText = prompt('Edit task:', todos[index].text);
+                    if (newText) {
+                        todos[index].text = newText;
+                        updateLocalStorage();
+                        renderTodos();
+                    }
+                };
+                return button;
+            };
+
+            const createCompleteButton = (index) => {
+                const button = document.createElement('button');
+                button.textContent = 'Complete';
+                button.className = 'complete';
+                button.onclick = () => {
+                    todos[index].completed = !todos[index].completed;
+                    updateLocalStorage();
+                    renderTodos();
+                };
+                return button;
+            };
+
+            const createDeleteButton = (index) => {
+                const button = document.createElement('button');
+                button.textContent = 'Delete';
+                button.onclick = () => {
+                    todos.splice(index, 1);
+                    updateLocalStorage();
+                    renderTodos();
+                };
+                return button;
+            };
+
+            const updateLocalStorage = () => {
+                localStorage.setItem('todos', JSON.stringify(todos));
+            };
+
+            addButton.onclick = () => {
+                const todoText = todoInput.value;
+                if (todoText) {
+                    todos.push({ text: todoText, completed: false });
+                    todoInput.value = '';
+                    updateLocalStorage();
+                    renderTodos();
+                }
+            };
+
+            renderTodos();
+        });
+    </script>
+</body>
+</html>
